@@ -1,0 +1,31 @@
+version: '3.8' # Kullanılacak Docker Compose dosya formatı versiyonu
+
+services:
+  # PostgreSQL veritabanı servisi
+  db:
+    image: postgres:latest # En son PostgreSQL imajını kullan
+    restart: always         # Container herhangi bir sebeple durursa otomatik olarak yeniden başlat
+    environment:
+      # --- PostgreSQL Yapılandırma Değişkenleri ---
+      # **ZORUNLU**: Veritabanı için güçlü bir şifre belirleyin
+      POSTGRES_USERNAME: postgres
+      POSTGRES_PASSWORD: 3akqrtww
+
+      # **İsteğe Bağlı**: Varsayılan kullanıcı (postgres) için şifre dışında farklı bir kullanıcı adı
+      # POSTGRES_USER: myuser
+
+      # **İsteğe Bağlı**: Container başlatıldığında otomatik oluşturulacak veritabanı adı
+#      POSTGRES_DB: mydatabase
+
+    ports:
+      # Host makinenizin 6432 portunu container'ın 5432 portuna yönlendir (varsayılan PostgreSQL portu)
+      - "6432:5432"
+
+#    volumes:
+#      # Verileri kalıcı olarak depolamak için bir volume (birim) tanımla
+#      # 'postgres_data' isimli bu volume, verilerin container silinse bile saklanmasını sağlar
+#      - postgres_data:/var/lib/postgresql/data
+#
+## Tanımlanan volume'leri (birimleri) belirle
+#volumes:
+#  postgres_data:
