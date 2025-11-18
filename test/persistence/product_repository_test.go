@@ -1,20 +1,40 @@
 package persistence
 
 import (
+	"context"
+	"fmt"
+	"os"
+	"product-app/common/postgresql"
+	"product-app/persistence"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func TestAdd_WhenGivenNumbersValid_ShouldReturnSumOfNumbers(t *testing.T) {
-	t.Run("TestAdd: should return the sum of two integers", func(t *testing.T) {
-		actual := Add(2, 3)
-		expected := 5
+var productRepository persistence.IProductRepository
+var dbPool *pgxpool.Pool
 
-		assert.Equal(t, expected, actual, "they should be equal")
+func TestMain(m *testing.M) {
+	ctx := context.Background()
+
+	dbPool = postgresql.GetConnectionPool(ctx, postgresql.Config{
+		Host:                  "localhost",
+		Port:                  "6432",
+		DbName:                "product_app_db",
+		UserName:              "postgres",
+		Password:              "3akqrtww",
+		MaxConnections:        "10",
+		MaxConnectionIdleTime: "30s",
 	})
+
+	productRepository = persistence.NewProductRepository(dbPool)
+	exitCode := m.Run()
+	dbPool.Close()
+	os.Exit(exitCode)
 }
 
-func Add(x int, y int) int {
-	return x + y
+func TestGetAllProducts(t *testing.T) {
+	fmt.Println("TestGetAllProducts")
+	fmt.Println(productRepository.GetAllProducts())
+	fmt.Println(dbPool)
 }
